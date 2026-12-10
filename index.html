@@ -4,7 +4,60 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Lyhra Monitor — Model Monitoring Dashboard</title>
-  <link rel="stylesheet" href="css/styles.css" />
+  <style>
+    :root{
+      --bg:#0e1117; --panel:#161b22; --panel2:#1c2330; --border:#2a3240;
+      --text:#e6edf3; --muted:#8b96a5;
+      --green:#2ea043; --amber:#d29922; --red:#da3633; --accent:#388bfd;
+      --font:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font);font-size:14px;line-height:1.5}
+    .topbar{display:flex;justify-content:space-between;align-items:center;gap:16px;
+      padding:16px 24px;border-bottom:1px solid var(--border);background:var(--panel);flex-wrap:wrap}
+    .brand{display:flex;gap:12px;align-items:center}
+    .brand .logo{font-size:28px;color:var(--accent)}
+    .topbar h1{margin:0;font-size:18px}
+    .subtitle{margin:2px 0 0;color:var(--muted);font-size:12px}
+    .model-meta{display:flex;gap:22px;flex-wrap:wrap;font-size:12px;color:var(--muted);text-align:right}
+    .model-meta b{color:var(--text);display:block;font-weight:600}
+    .status-banner{margin:16px 24px;padding:14px 18px;border-radius:10px;
+      border:1px solid var(--border);display:flex;align-items:center;gap:14px;background:var(--panel)}
+    .status-banner.green{border-color:var(--green)}
+    .status-banner.amber{border-color:var(--amber)}
+    .status-banner.red{border-color:var(--red)}
+    .status-dot{width:14px;height:14px;border-radius:50%;flex:0 0 auto}
+    .status-green{background:var(--green)} .status-amber{background:var(--amber)} .status-red{background:var(--red)}
+    main{padding:0 24px 24px}
+    .kri-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;margin-bottom:18px}
+    .kri{background:var(--panel);border:1px solid var(--border);border-left:4px solid var(--border);
+      border-radius:10px;padding:14px 16px;overflow:hidden}
+    .kri.green{border-left-color:var(--green)} .kri.amber{border-left-color:var(--amber)} .kri.red{border-left-color:var(--red)}
+    .kri .label{color:var(--muted);font-size:12px}
+    .kri .value{font-size:28px;font-weight:700;margin:6px 0}
+    .kri .thr{font-size:11px;color:var(--muted)}
+    .badge{float:right;font-size:10px;padding:2px 8px;border-radius:20px;text-transform:uppercase;letter-spacing:.05em}
+    .badge.green{background:rgba(46,160,67,.15);color:var(--green)}
+    .badge.amber{background:rgba(210,153,34,.15);color:var(--amber)}
+    .badge.red{background:rgba(218,54,51,.15);color:var(--red)}
+    .charts{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:14px;margin-bottom:18px}
+    .card{background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:16px}
+    .card h2{margin:0 0 12px;font-size:14px;font-weight:600}
+    canvas{max-height:260px}
+    table{width:100%;border-collapse:collapse;font-size:13px}
+    th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--border);vertical-align:top}
+    th{color:var(--muted);font-weight:600}
+    .sev{font-size:10px;padding:2px 8px;border-radius:20px;text-transform:uppercase}
+    .sev.red{background:rgba(218,54,51,.15);color:var(--red)}
+    .sev.amber{background:rgba(210,153,34,.15);color:var(--amber)}
+    .sev.info{background:rgba(56,139,253,.15);color:var(--accent)}
+    .controls{display:flex;gap:12px;padding:0 24px 24px;flex-wrap:wrap}
+    .btn{background:var(--panel2);color:var(--text);border:1px solid var(--border);
+      padding:10px 16px;border-radius:8px;cursor:pointer;font-size:13px}
+    .btn:hover{border-color:var(--accent)}
+    .btn-danger{background:rgba(218,54,51,.12);border-color:var(--red);color:#ff7b72}
+    footer{padding:16px 24px;color:var(--muted);font-size:11px;border-top:1px solid var(--border)}
+  </style>
 </head>
 <body>
   <header class="topbar">
@@ -15,36 +68,23 @@
         <p class="subtitle">Model monitoring &amp; assurance — financial-forecasting agent</p>
       </div>
     </div>
-    <div class="model-meta" id="modelMeta"><!-- filled by app.js --></div>
+    <div class="model-meta" id="modelMeta"></div>
   </header>
 
-  <section class="status-banner" id="statusBanner"><!-- filled by app.js --></section>
+  <section class="status-banner" id="statusBanner"></section>
 
   <main>
-    <section class="kri-grid" id="kriGrid"><!-- KRI tiles, filled by app.js --></section>
-
+    <section class="kri-grid" id="kriGrid"></section>
     <section class="charts">
-      <div class="card">
-        <h2>Forecast vs actual (&pound;m)</h2>
-        <canvas id="accuracyChart"></canvas>
-      </div>
-      <div class="card">
-        <h2>Input drift (PSI)</h2>
-        <canvas id="driftChart"></canvas>
-      </div>
-      <div class="card">
-        <h2>Human override rate (%)</h2>
-        <canvas id="overrideChart"></canvas>
-      </div>
+      <div class="card"><h2>Forecast vs actual (&pound;m)</h2><canvas id="accuracyChart"></canvas></div>
+      <div class="card"><h2>Input drift (PSI)</h2><canvas id="driftChart"></canvas></div>
+      <div class="card"><h2>Human override rate (%)</h2><canvas id="overrideChart"></canvas></div>
     </section>
-
     <section class="card alerts">
       <h2>Alerts &amp; breaches</h2>
       <table id="alertsTable">
-        <thead>
-          <tr><th>Time</th><th>Metric</th><th>Severity</th><th>Message</th><th>Status</th></tr>
-        </thead>
-        <tbody><!-- filled by app.js --></tbody>
+        <thead><tr><th>Time</th><th>Metric</th><th>Severity</th><th>Message</th><th>Status</th></tr></thead>
+        <tbody></tbody>
       </table>
     </section>
   </main>
@@ -59,9 +99,138 @@
     on deploying AI financial-forecasting agents safely.
   </footer>
 
-  <!-- Chart.js from CDN (loads in the browser; nothing to install) -->
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
-  <script src="js/data.js"></script>
-  <script src="js/app.js"></script>
+  <script>
+    /* ---------- data (synthetic, fictional) ---------- */
+    const LyhraData = {
+      model: { name:"Lyhra", use:"Financial-forecasting agent (FP&A / treasury)",
+               tier:"Tier 1 — material", classification:"Advisory — no autonomous execution",
+               lastValidated:"2026-10-15" },
+      months:   ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"],
+      forecast: [40.2,41.0,42.5,43.1,44.0,45.2,46.0,46.8,47.5,48.1,48.9,49.5],
+      actual:   [39.8,41.4,42.0,43.6,43.5,45.9,45.4,47.3,47.0,48.7,null,null],
+      weeks:    ["W1","W2","W3","W4","W5","W6","W7","W8","W9","W10","W11","W12"],
+      psi:      [0.03,0.04,0.03,0.05,0.04,0.06,0.05,0.06,0.07,0.06,0.07,0.07],
+      override: [6,7,6,8,7,9,8,7,9,8,8,8],
+      kris: [
+        { id:"mape",     label:"Forecast error (MAPE)", value:6.2,  unit:"%", amber:10,   red:20,   direction:"up" },
+        { id:"psi",      label:"Input drift (PSI)",     value:0.07, unit:"",  amber:0.10, red:0.25, direction:"up" },
+        { id:"override", label:"Human override rate",   value:8,    unit:"%", amber:15,   red:25,   direction:"up" },
+        { id:"dq",       label:"Data-quality failures", value:0,    unit:"",  amber:1,    red:3,    direction:"up" }
+      ],
+      alerts: [
+        { time:"2026-11-28 09:12", metric:"Input drift (PSI)", severity:"amber", message:"PSI rose to 0.09 on the market-data feed", status:"Reviewed" },
+        { time:"2026-11-15 14:03", metric:"Data quality", severity:"info", message:"Late GL feed, auto-recovered", status:"Closed" }
+      ]
+    };
+
+    function simulateDriftEvent(state){
+      state.kris.forEach(function(k){
+        if (k.id === "mape")     k.value = 22.4;
+        if (k.id === "psi")      k.value = 0.31;
+        if (k.id === "override") k.value = 28;
+        if (k.id === "dq")       k.value = 2;
+      });
+      state.actual   = [39.8,41.4,42.0,43.6,43.5,45.9,44.1,43.8,42.5,41.0,null,null];
+      state.psi      = [0.03,0.04,0.03,0.05,0.04,0.06,0.07,0.10,0.15,0.22,0.28,0.31];
+      state.override = [6,7,6,8,7,9,11,15,19,24,27,28];
+      state.alerts.unshift({ time:"2026-12-10 08:40", metric:"Input drift (PSI)", severity:"red",
+        message:"PSI breached 0.25 — model suspended pending revalidation", status:"Open" });
+      return state;
+    }
+
+    /* ---------- app ---------- */
+    function freshState(){ return structuredClone(LyhraData); }
+    let state = freshState();
+    const charts = {};
+
+    function evaluateKRI(value, amber, red, direction){
+      if (direction === "down"){ if (value <= red) return "red"; if (value <= amber) return "amber"; return "green"; }
+      if (value >= red) return "red"; if (value >= amber) return "amber"; return "green";
+    }
+
+    const RANK = { green:0, amber:1, red:2 };
+    function worst(statuses){ return statuses.reduce(function(w,s){ return RANK[s] > RANK[w] ? s : w; }, "green"); }
+
+    function renderMeta(){
+      const m = state.model;
+      document.getElementById("modelMeta").innerHTML =
+        "<div><b>" + m.name + "</b>" + m.use + "</div>" +
+        "<div><b>" + m.tier + "</b>" + m.classification + "</div>" +
+        "<div><b>Last validated</b>" + m.lastValidated + "</div>";
+    }
+    function renderKris(){
+      const statuses = state.kris.map(function(k){ return evaluateKRI(k.value, k.amber, k.red, k.direction); });
+      document.getElementById("kriGrid").innerHTML = state.kris.map(function(k, i){
+        const s = statuses[i];
+        return '<div class="kri ' + s + '"><span class="badge ' + s + '">' + s + '</span>' +
+          '<div class="label">' + k.label + '</div><div class="value">' + k.value + k.unit + '</div>' +
+          '<div class="thr">amber &ge; ' + k.amber + k.unit + ' &middot; red &ge; ' + k.red + k.unit + '</div></div>';
+      }).join("");
+      return statuses;
+    }
+    function renderBanner(statuses){
+      const s = worst(statuses);
+      const label = { green:"Healthy", amber:"Watch", red:"Action required" }[s];
+      const b = document.getElementById("statusBanner");
+      b.className = "status-banner " + s;
+      b.innerHTML = '<span class="status-dot status-' + s + '"></span>' +
+        '<div><b>Overall model health: ' + label + '</b>' +
+        '<div style="color:var(--muted);font-size:12px">Rolled up from the worst current KRI across accuracy, drift, override and data quality.</div></div>';
+    }
+    function renderAlerts(){
+      document.querySelector("#alertsTable tbody").innerHTML = state.alerts.map(function(a){
+        return "<tr><td>" + a.time + "</td><td>" + a.metric + "</td>" +
+          '<td><span class="sev ' + a.severity + '">' + a.severity + "</span></td>" +
+          "<td>" + a.message + "</td><td>" + a.status + "</td></tr>";
+      }).join("");
+    }
+    function buildCharts(){
+      Chart.defaults.color = "#8b96a5"; Chart.defaults.borderColor = "#2a3240";
+      charts.acc = new Chart(document.getElementById("accuracyChart"), {
+        type:"line", data:{ labels: state.months, datasets:[
+          { label:"Forecast", data: state.forecast, borderColor:"#388bfd", tension:.3 },
+          { label:"Actual",   data: state.actual,   borderColor:"#2ea043", tension:.3, spanGaps:false }
+        ]}, options:{ plugins:{ legend:{ labels:{ boxWidth:12 } } } }
+      });
+      charts.drift = new Chart(document.getElementById("driftChart"), {
+        type:"line", data:{ labels: state.weeks, datasets:[
+          { label:"PSI", data: state.psi, borderColor:"#d29922", tension:.3 },
+          { label:"Amber 0.10", data: state.weeks.map(function(){return 0.10;}), borderColor:"#d29922", borderDash:[5,5], pointRadius:0 },
+          { label:"Red 0.25", data: state.weeks.map(function(){return 0.25;}), borderColor:"#da3633", borderDash:[5,5], pointRadius:0 }
+        ]}, options:{ scales:{ y:{ suggestedMax:0.35 } }, plugins:{ legend:{ labels:{ boxWidth:12 } } } }
+      });
+      charts.override = new Chart(document.getElementById("overrideChart"), {
+        type:"bar", data:{ labels: state.weeks, datasets:[
+          { label:"Override %", data: state.override, backgroundColor:"#388bfd" }
+        ]}, options:{ plugins:{ legend:{ display:false } } }
+      });
+    }
+    function refreshCharts(){
+      charts.acc.data.labels = state.months;
+      charts.acc.data.datasets[0].data = state.forecast;
+      charts.acc.data.datasets[1].data = state.actual;
+      charts.acc.update();
+      charts.drift.data.labels = state.weeks;
+      charts.drift.data.datasets[0].data = state.psi;
+      charts.drift.data.datasets[1].data = state.weeks.map(function(){return 0.10;});
+      charts.drift.data.datasets[2].data = state.weeks.map(function(){return 0.25;});
+      charts.drift.update();
+      charts.override.data.labels = state.weeks;
+      charts.override.data.datasets[0].data = state.override;
+      charts.override.update();
+    }
+    function renderAll(){ renderMeta(); const statuses = renderKris(); renderBanner(statuses); renderAlerts(); }
+
+    document.getElementById("simulateBtn").addEventListener("click", function(){
+      state = simulateDriftEvent(state); renderAll(); refreshCharts();
+    });
+    document.getElementById("resetBtn").addEventListener("click", function(){
+      state = freshState(); renderAll(); refreshCharts();
+    });
+
+    buildCharts();
+    renderAll();
+  </script>
 </body>
 </html>
