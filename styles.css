@@ -1,0 +1,59 @@
+:root{
+  --bg:#0e1117; --panel:#161b22; --panel2:#1c2330; --border:#2a3240;
+  --text:#e6edf3; --muted:#8b96a5;
+  --green:#2ea043; --amber:#d29922; --red:#da3633; --accent:#388bfd;
+  --font:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font);font-size:14px;line-height:1.5}
+
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:16px;
+  padding:16px 24px;border-bottom:1px solid var(--border);background:var(--panel);flex-wrap:wrap}
+.brand{display:flex;gap:12px;align-items:center}
+.brand .logo{font-size:28px;color:var(--accent)}
+.topbar h1{margin:0;font-size:18px}
+.subtitle{margin:2px 0 0;color:var(--muted);font-size:12px}
+.model-meta{display:flex;gap:22px;flex-wrap:wrap;font-size:12px;color:var(--muted);text-align:right}
+.model-meta b{color:var(--text);display:block;font-weight:600}
+
+.status-banner{margin:16px 24px;padding:14px 18px;border-radius:10px;
+  border:1px solid var(--border);display:flex;align-items:center;gap:14px;background:var(--panel)}
+.status-banner.green{border-color:var(--green)}
+.status-banner.amber{border-color:var(--amber)}
+.status-banner.red{border-color:var(--red)}
+.status-dot{width:14px;height:14px;border-radius:50%;flex:0 0 auto}
+.status-green{background:var(--green)} .status-amber{background:var(--amber)} .status-red{background:var(--red)}
+
+main{padding:0 24px 24px}
+.kri-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;margin-bottom:18px}
+.kri{background:var(--panel);border:1px solid var(--border);border-left:4px solid var(--border);
+  border-radius:10px;padding:14px 16px;overflow:hidden}
+.kri.green{border-left-color:var(--green)} .kri.amber{border-left-color:var(--amber)} .kri.red{border-left-color:var(--red)}
+.kri .label{color:var(--muted);font-size:12px}
+.kri .value{font-size:28px;font-weight:700;margin:6px 0}
+.kri .thr{font-size:11px;color:var(--muted)}
+.badge{float:right;font-size:10px;padding:2px 8px;border-radius:20px;text-transform:uppercase;letter-spacing:.05em}
+.badge.green{background:rgba(46,160,67,.15);color:var(--green)}
+.badge.amber{background:rgba(210,153,34,.15);color:var(--amber)}
+.badge.red{background:rgba(218,54,51,.15);color:var(--red)}
+
+.charts{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:14px;margin-bottom:18px}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:16px}
+.card h2{margin:0 0 12px;font-size:14px;font-weight:600}
+canvas{max-height:260px}
+
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--border);vertical-align:top}
+th{color:var(--muted);font-weight:600}
+.sev{font-size:10px;padding:2px 8px;border-radius:20px;text-transform:uppercase}
+.sev.red{background:rgba(218,54,51,.15);color:var(--red)}
+.sev.amber{background:rgba(210,153,34,.15);color:var(--amber)}
+.sev.info{background:rgba(56,139,253,.15);color:var(--accent)}
+
+.controls{display:flex;gap:12px;padding:0 24px 24px;flex-wrap:wrap}
+.btn{background:var(--panel2);color:var(--text);border:1px solid var(--border);
+  padding:10px 16px;border-radius:8px;cursor:pointer;font-size:13px}
+.btn:hover{border-color:var(--accent)}
+.btn-danger{background:rgba(218,54,51,.12);border-color:var(--red);color:#ff7b72}
+
+footer{padding:16px 24px;color:var(--muted);font-size:11px;border-top:1px solid var(--border)}

@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lyhra Monitor — Model Monitoring Dashboard</title>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo">&#9638;</span>
+      <div>
+        <h1>Lyhra Monitor</h1>
+        <p class="subtitle">Model monitoring &amp; assurance — financial-forecasting agent</p>
+      </div>
+    </div>
+    <div class="model-meta" id="modelMeta"><!-- filled by app.js --></div>
+  </header>
+
+  <section class="status-banner" id="statusBanner"><!-- filled by app.js --></section>
+
+  <main>
+    <section class="kri-grid" id="kriGrid"><!-- KRI tiles, filled by app.js --></section>
+
+    <section class="charts">
+      <div class="card">
+        <h2>Forecast vs actual (&pound;m)</h2>
+        <canvas id="accuracyChart"></canvas>
+      </div>
+      <div class="card">
+        <h2>Input drift (PSI)</h2>
+        <canvas id="driftChart"></canvas>
+      </div>
+      <div class="card">
+        <h2>Human override rate (%)</h2>
+        <canvas id="overrideChart"></canvas>
+      </div>
+    </section>
+
+    <section class="card alerts">
+      <h2>Alerts &amp; breaches</h2>
+      <table id="alertsTable">
+        <thead>
+          <tr><th>Time</th><th>Metric</th><th>Severity</th><th>Message</th><th>Status</th></tr>
+        </thead>
+        <tbody><!-- filled by app.js --></tbody>
+      </table>
+    </section>
+  </main>
+
+  <div class="controls">
+    <button id="simulateBtn" class="btn btn-danger">&#9888; Simulate drift event</button>
+    <button id="resetBtn" class="btn">Reset to healthy</button>
+  </div>
+
+  <footer>
+    Fictional &amp; illustrative — synthetic data, no real system. A portfolio companion to a governance framework
+    on deploying AI financial-forecasting agents safely.
+  </footer>
+
+  <!-- Chart.js from CDN (loads in the browser; nothing to install) -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
