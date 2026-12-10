@@ -1,0 +1,199 @@
+
+
+Governance Framework: AI Financial-Forecasting Agent
+Exec Summary: 
+This is posed as a fictitious governance system for how I would plan to govern and monitor an AI agent, for this exercise I have chosen a simple financial forecasting model. Lyhra, an AI agent used inside a bank's finance team to help build financial models and produce forecasts (revenue, cash-flow and scenario projections) alongside written commentary on the drivers.
+
+Premise and Approach: 
+
+I organised this work into three layers: design (build it so every number is grounded and traceable), governance (named accountability and independent challenge, using the model-risk machinery banks already use), and monitoring (so watching the model continuously  for accuracy, drift, hallucination and overreliance). 
+
+This document walks through each layer, the risks that make forecasting agents genuinely hard, and the current UK/EU regulatory expectations they sit under . Then for fun I paired it with a live monitoring dashboard. 
+The agent: “Lyhra”
+Lyhra is  - right now - a fictional AI agent used inside a bank's financial planning & analysis (FP&A) and treasury. In theory it helps analysts build and update financial models and produce forecasts: revenue and P&L projections, cash-flow and liquidity forecasts, and scenario and stress analyses. Alongside the numbers it generates written commentary explaining the drivers and assumptions.
+What such a model can do concretely:
+Pulls data from governed internal sources (general ledger, management accounts, treasury systems) and approved market data.
+Builds or updates forecasting models — selecting drivers, fitting relationships, running scenarios.
+Produces forecast outputs plus a narrative: “revenue is projected to grow 4% next quarter, driven by…”.
+Answers analysts' follow-up questions and lets them adjust assumptions and re-run.
+On purpose, this model is deliberately advisory and does not execute. Instead It produces analysis that a human reviews, challenges and signs off before it is used in a board pack, a liquidity decision or a regulatory submission. 
+Who relies on its outputs. FP&A and treasury analysts first; then, downstream, finance leadership, the CFO, the asset-and-liability committee (ALCO). The further an output travels from the analyst who can sanity-check it, the greater the reliance and the risk.
+Why does that make it consequential? A forecast is an input to decisions about capital, liquidity, hiring and strategy. A wrong forecast that looks authoritative can propagate into a bad decision long before anyone checks the maths. Managing exactly that is what this framework exists to do.
+
+Some limitations / problems  in financial-forecasting agents.
+Confidently wrong numbers. An LLM produces a precise-looking figure (“£12.4m”) with no inherent signal of its uncertainty or correctness. The form of the output conveys authority the substance may not have.
+Hallucinated figures and sources. The model may invent a number, a data point or a cited source that does not exist — especially dangerous when the output is a financial-statement line that looks plausible.
+Data quality, look-ahead and leakage. Forecasts are only as good as their inputs. Using data that would not have been available at the forecast date (look-ahead bias), or leaking the answer into the features, silently inflates apparent accuracy.
+Silent drift. Markets and the business change. Relationships that held last year quietly stop holding, and an unwatched model keeps producing confident forecasts that are increasingly wrong.
+Automation bias and overreliance. The more useful Lyhra is, the more people trust it and the less they check — exactly when a subtle failure does the most damage.
+Accountability. When a machine-assisted forecast turns out badly wrong, someone at the bank is accountable. Governance must make that ownership explicit before anything goes wrong, not after.
+Governance and accountability framework
+Banks using AI are forged upon model risk management frameworks. For my thesis I proposed a new framework that banks may want to consider. For this governance framework , I thought it best to place my Lyhra model inside of existing and well defined frameworks rather than invent something parallel.
+Here are the two risk frameworks I will use: 
+SS1/23 — The PRA's (Bank of England) model risk management principles for UK banks, effective May 2024, setting out five principles for managing model risk across the lifecycle — identification and tiering, governance, development and use, independent validation, and model risk mitigants. SS1/23 – Model risk management principles for banks +2
+SR 11-7 — The US Federal Reserve/OCC's 2011 model risk management guidance, built on "effective challenge" (independent, competent scrutiny across the model lifecycle); the long-standing global reference, now updated as SR 26-2 (2026). www.federalreserve.gov +3
+Combining the aspects of both of these a model like this should be:
+Inventoried — recorded in the model inventory with its purpose, owner, data and dependencies, including the underlying LLM and its version.
+Tiered by materiality — rated for risk by what its outputs drive; a forecast feeding regulatory capital is a higher tier than one used for an internal team plan, and gets proportionately more scrutiny.
+Independently validated — reviewed before use and periodically after, by a validation function separate from the builders, challenging its data, methodology, assumptions and performance.
+Lifecycle-controlled — change management, version control and re-approval whenever the model, the prompt or the underlying LLM changes.
+Named accountability (SMCR). A specific senior individual is accountable for Lyhra under the Senior Managers & Certification Regime, typically within the CFO's or CRO's remit. “The AI did it” is not a defence — a person owns the outcome, and that ownership is documented.
+Three lines of defence:
+First line — the FP&A / treasury team that builds and uses Lyhra owns its day-to-day risk and controls.
+Second line — model risk / risk management sets standards, validates, and challenges independently.
+Third line — internal audit assures that the whole framework is working.
+Human challenge and sign-off. No Lyhra forecast is used “raw.” A qualified person reviews the output, its drivers and its traceable sources, challenges anything that looks off, and signs off before it enters a decision, a pack or a return. The agent proposes; a person disposes.
+Governance forum. A model / AI risk committee owns the policy, approves new use cases and tier changes, reviews monitoring results and incidents, and holds the authority to restrict or switch Lyhra off. This is where the monitoring dashboards (Section 7) are actually looked at.
+Key risks
+(To which I am sure there is more of ) 
+Rated on likelihood × impact (Low / Medium / High), with framework tags. 
+R-01 — Inaccurate or hallucinated forecasts relied upon. (NIST AI RMF: Measure/Manage · OWASP LLM09 · Model risk · EU AI Act: accuracy & robustness) Lyhra produces a confident but wrong — or hallucinated — figure, and a human relies on it in a capital, liquidity or strategic decision. Likelihood High · Impact High · Inherent: High.
+R-02 — Spurious reasoning / overfitting. (NIST: Measure · Model risk) The agent justifies a forecast with patterns that are noise — analysis that looks rigorous but has no predictive validity. Likelihood Medium–High · Impact Medium–High · Inherent: High.
+R-03 — Lack of explainability / auditability. (NIST: Govern/Measure · EU AI Act: transparency & record-keeping · Model risk) A forecast cannot be traced from output back to source data and assumptions, so it cannot be validated, audited or defended to a regulator. Likelihood Medium · Impact High · Inherent: High.
+R-04 — Data quality, look-ahead and leakage. (NIST: Map/Measure · Model risk) Poor, stale or improperly time-aligned input data corrupts the forecast or inflates apparent accuracy in backtesting. Likelihood Medium · Impact High · Inherent: High.
+R-05 — Model drift. (NIST: Measure/Manage · Model risk) Economic or business conditions move away from the model's fitted relationships and accuracy decays silently. Likelihood High · Impact Medium–High · Inherent: High.
+R-06 — Sensitive-data and MNPI exposure. (NIST: Govern · OWASP LLM02 · UK GDPR) Lyhra handles confidential financial data and potentially material non-public information; leakage (to the provider, across users, or in outputs) is a serious breach and market-abuse risk. Likelihood Medium · Impact High · Inherent: High.
+R-07 — Prompt injection / poisoning via ingested data. (NIST: Measure · OWASP LLM01, LLM08, LLM04) Malicious or malformed content in ingested documents or data manipulates the agent's analysis or exfiltrates data. Likelihood Medium · Impact Medium–High · Inherent: Medium.
+R-08 — Automation bias / overreliance. (NIST: Govern/Manage · EU AI Act: human oversight) Users trust Lyhra too much and stop meaningfully challenging it, so errors pass unchecked. Likelihood High · Impact Medium–High · Inherent: High.
+R-09 — Supply-chain and model-change risk. (NIST: Map/Manage · OWASP LLM03 · Model risk: change management) A silent update to the underlying LLM, or a provider issue, changes behaviour and invalidates prior validation. Likelihood Medium · Impact Medium–High · Inherent: Medium.
+The controls (Section 6) and the monitoring regime (Section 7) bring these from inherent High to an acceptable residual level. Several — R-01, R-05, R-08 — are reducible but never fully eliminable, which is precisely why continuous monitoring matters.
+Design and control principles
+How I would build Lyhra so that it earns trust. The theme: constrain the generative model to what it is good at — language, synthesis, explanation — and keep what must be correct, the numbers, under deterministic control.
+Separate calculation from reasoning. The LLM should not do arithmetic or invent figures. Numbers come from deterministic, tested calculation engines and governed models; the LLM orchestrates, explains and narrates them. This single choice removes most hallucinated-number risk (R-01).
+Ground every figure in traceable source data. Each number links back to its source — a ledger line, a market-data point, a model run — with visible lineage. If it cannot be traced, it is not published (R-01, R-03).
+Explainability and audit trail by design. Every run records inputs, assumptions, model and prompt versions, intermediate steps and outputs, immutably, so a reviewer or auditor can reconstruct exactly how a number was produced (R-03).
+Hard autonomy limits. Lyhra is advisory: it cannot post, trade or submit. High-impact uses require human sign-off, enforced by the surrounding system rather than by instruction to the model (R-08, and it caps the blast radius of everything else)..
+Data governance at the input. Only governed, quality-checked, access-controlled sources feed Lyhra. Inputs are validated for freshness and integrity, and ingested documents are treated as untrusted and sanitised to blunt injection (R-04, R-06, R-07).
+Contain sensitive data. Minimise what the model sees; use enterprise/private model hosting with no training on the bank's data; segregate by user entitlement; apply MNPI and information-barrier controls (R-06).
+Monitoring and assurance in production
+The general principle follows that a forecasting model is only as trustworthy as the last time someone checked it was still right. 
+What I would monitor, and why:
+Forecast accuracy (backtesting against actuals). As reality arrives, compare each forecast to what actually happened, tracking error (e.g. MAPE, mean error, bias) by forecast type and horizon. Sustained or worsening error is the primary health signal (R-01).
+Bias and calibration. Is Lyhra systematically over- or under-forecasting? Are its stated uncertainty ranges honest — do outcomes fall inside them as often as claimed?
+Drift detection. Watch input-data drift (the distribution of inputs shifting) and concept drift (the driver–outcome relationship changing). Drift is the early warning that a once-valid model is going stale (R-05).
+Data-quality monitoring. Completeness, freshness and integrity checks on every input feed, alerting on gaps, stale data or anomalies before they reach a forecast (R-04).
+Hallucination and internal-consistency checks. Automated checks that every figure traces to a source, that outputs reconcile (totals equal the sum of parts; statements tie out), and that the narrative matches the numbers (R-01).
+Human override / intervention rate. How often, and how much, do reviewers change Lyhra's output before using it? A rising override rate is a cheap, powerful signal that quality is slipping; a rate falling toward zero may signal overreliance (R-08).
+Usage and reliance telemetry. Where outputs are used and how far they travel, so monitoring intensity can match materiality.
+Security and access monitoring. Anomalous data access, injection signatures in ingested content, and model-behaviour anomalies (R-06, R-07).
+Full audit logging. Every run and every sign-off logged immutably — the backbone of both monitoring and incident response.
+Key risk indicators and thresholds. Each metric has a defined KRI with green / amber / red thresholds agreed with model risk; amber and red breaches trigger alerts and pre-defined actions, from “review” to “suspend Lyhra for this use.” Illustrative examples:
+Metric
+What it catches
+Example KRI (illustrative)
+Cadence
+Forecast error vs actual (MAPE)
+Accuracy decay; broken model
+Amber >10%, Red >20% vs validated baseline
+Each actuals cycle
+Forecast bias
+Systematic over/under-forecasting
+Red if one-sided error persists 3 periods
+Each actuals cycle
+Input-data drift (PSI)
+Inputs moving from training conditions
+Amber PSI >0.1, Red >0.25
+Weekly / per run
+Concept drift
+Driver–outcome relationship changing
+Red on significant stability-test breach
+Monthly
+Data-quality failures
+Stale, missing or corrupt inputs
+Red on any critical-feed failure
+Per run
+Consistency / reconciliation fails
+Hallucinated or non-tying figures
+Red on any unreconciled output
+Per run (blocking)
+Human override rate
+Quality slipping, or overreliance
+Amber on sharp rise; review if near zero
+Weekly
+Unresolved validation issues
+Governance debt
+Red on overdue high findings
+Ongoing
+
+Dashboards and ownership. A live dashboard presents these to the first-line team daily and to model risk and the AI risk team periodically. 
+Revalidation and review cadence. Scheduled independent revalidation (frequency set by the model's tier), plus triggered revalidation on a drift breach, a model or prompt change, a provider update, or a material business change. The risk assessment and this monitoring plan are reviewed on the same cadence.
+Incident response. Defined AI-incident handling: contain (suspend the affected use, or Lyhra entirely), assess scope via the audit log, remediate, and escalate — including any regulatory or data-protection obligations. A kill switch that stops Lyhra feeding decisions exists and is tested.
+The principle underneath it all: an AI forecasting agent is not “shipped,” it is operated. This monitoring regime is what converts a clever demo into something a bank can depend on — and the first thing I would build after the agent itself.
+Regulatory landscape
+A short positioning (used with Claude brainstorming)  of the main regimes Lyhra sits under. This frames the obligations; it is not legal advice, and a real deployment would confirm classification with compliance and counsel.
+UK model-risk expectations (PRA SS1/23). For a bank, this is the central lens: the PRA's model-risk-management principles expect models like Lyhra to be identified.
+US guidance (SR 11-7). The long-standing reference for model risk management — useful both as good practice and if the bank operates in the US. Its “effective challenge” and validation expectations map directly onto this framework.
+Senior accountability (SMCR). A named senior manager is accountable for the model's use and outcomes; governance and documentation must make that ownership clear.
+EU AI Act (if the bank operates in the EU). An internal financial-forecasting tool used for planning is likely limited-risk, where obligations centre on transparency, documentation, human oversight and robustness. But if Lyhra's outputs are used to make or materially inform decisions on consumer creditworthiness or credit scoring, that use is treated as high-risk, pulling in stricter obligations (risk management, data governance, logging, human oversight, accuracy). Classification follows use, so each use case is assessed separately and the highest-risk use sets the bar.
+FCA Consumer Duty (where outputs touch retail-customer outcomes). If forecasts feed decisions affecting consumers, the Duty's “good outcomes” expectations reinforce the need for accuracy, fairness and oversight.
+UK GDPR. Engaged wherever personal data is in scope — lawful basis, data minimisation, and rights around significant automated decisions (a route to a human for consequential ones). For purely aggregate forecasting this may be limited, but it must be checked.
+ Appendix
+A. Monitoring-metrics specification
+Metric
+What it catches
+Example KRI threshold
+Cadence
+Owner
+Forecast error vs actual (MAPE/MAE)
+Accuracy decay
+Amber >10%, Red >20% vs baseline
+Each actuals cycle
+First line + Model risk
+Forecast bias
+Systematic skew
+Red if one-sided 3 periods
+Each actuals cycle
+First line
+Calibration (interval coverage)
+Dishonest uncertainty ranges
+Red if coverage far from stated
+Quarterly
+Model risk
+Input-data drift (PSI/KL)
+Inputs leaving training range
+Amber PSI >0.1, Red >0.25
+Weekly
+First line
+Concept drift
+Relationships changing
+Red on stability-test breach
+Monthly
+Model risk
+Data-quality checks
+Stale / missing / corrupt inputs
+Red on critical-feed failure
+Per run
+Data owner
+Reconciliation / consistency
+Hallucinated or non-tying figures
+Red (blocking) on any failure
+Per run
+First line
+Human override rate
+Quality slipping, or overreliance
+Amber on sharp move either way
+Weekly
+First line + Committee
+Access / security anomalies
+Leakage, injection
+Red on anomaly
+Continuous
+Security
+Open validation findings
+Governance debt
+Red on overdue high
+Ongoing
+Model risk
+
+B. Glossary
+Model risk — the risk of loss from decisions based on incorrect or misused model outputs.
+SS1/23 — the PRA's supervisory statement setting out model-risk-management principles for banks.
+SR 11-7 — US supervisory guidance on model risk management; the long-standing reference.
+SMCR — the UK Senior Managers & Certification Regime, assigning personal accountability to senior individuals.
+Backtesting — testing a forecast method against historical actuals to measure accuracy.
+Drift — data drift (inputs shift) or concept drift (the input–output relationship shifts) that degrades a model over time.
+PSI — Population Stability Index, a common drift metric.
+MAPE — Mean Absolute Percentage Error, a forecast-accuracy metric.
+KRI — Key Risk Indicator; a monitored metric with thresholds that trigger action.
+MNPI — Material Non-Public Information.
+Three lines of defence — business ownership (first), independent risk (second), internal audit (third).
